@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load humanize %}
+{% block content %}
+<!-- Header-->
+<header class="bg-dark py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">جسنجوی محصولات</h1>
+            <p class="lead fw-normal text-white-50 mb-0">دنبال هر محصولی باشی اینجا پیدا میشه&#129305;</p>
+        </div>
+    </div>
+</header>
+<br><br>
+<div class="container">
+    <div class="row">
+        <center>
+            <div class="col-8">
+                <div class="card">
+
+                    <div class="card-header">
+                        جستجو
+                    </div>
+                    <div class="card-body">
+                        <form action="{% url 'search' %}" method="POST">
+                            {% csrf_token %}
+                            <input type="text" class="form-control" placeholder="نام محصول مورد نظر رو وارد کنید"
+                                name="searched">
+                            <br>
+                            <button type="submit" class="btn btn-primary">جستجو</button>
+                        </form>
+                    </div>
+                </div>
+            <br>    
+            <div class="row g-4 row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4">
+                {% if searched %}
+                {% for item in searched %}
+                {% if item.is_sale %}
+                <div class="badge bg-danger text-white position-absolute" style="top: 10px; right: 10px; z-index: 1;">
+                    تخفیف ویژه
+                </div>
+                {% endif %}
+
+                <!-- Product Image -->
+                <img class="card-img-top product-image" src="{{ item.picture.url }}" alt="{{ item.name }}">
+
+                <!-- Product Details -->
+                <div class="card-body p-3 text-center">
+
+                    <h5 class="fw-bold">{{ item.name }}</h5>
+
+                    <!-- Stars -->
+                    <div class="text-warning mb-2">
+                        {% with ''|center:item.star as range %}
+                        {% for _ in range %}
+                        <i class="bi bi-star-fill"></i>
+                        {% endfor %}
+                        {% endwith %}
+                    </div>
+
+                    <p class="mb-2">
+                        در دسته {{ item.category }}
+                    </p>
+
+
+
+                    <!-- Price -->
+                    {% if item.is_sale %}
+                    <p class="mb-0">
+                        <del class="text-muted">
+                            {{ item.price|intcomma }} تومان
+                        </del>
+                    </p>
+
+                    <h5 class="text-danger fw-bold">
+                        {{ item.sale_price|intcomma }} تومان
+                    </h5>
+                    {% else %}
+                    <h5 class="fw-bold">
+                        {{ item.price|intcomma }} تومان
+                    </h5>
+                
+                    {% endif %}
+                    {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
+        </center>
+    </div>
+</div>
+<a href="{% url 'home' %}" class="btn btn-success">بازگشت به صفحه اصلی</a>
+
+<br><br>
+{% endblock %}
